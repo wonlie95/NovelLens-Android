@@ -8114,8 +8114,11 @@ BrowserDictionaryLoader.prototype = Object.create(DictionaryLoader.prototype);
  * @param {BrowserDictionaryLoader~onLoad} callback Callback function
  */
 BrowserDictionaryLoader.prototype.loadArrayBuffer = function (url, callback) {
+    // NovelLens Android 修改：APK 打包器已经把 .dat.gz 解压成 .dat。
+    // 手机读取解压后的词库，源码预览仍然走原来的 gzip 加载方式。
+    var unpacked = !!window.AndroidBridge && /\.dat\.gz$/.test(url);
     var xhr = new XMLHttpRequest();
-    xhr.open("GET", url, true);
+    xhr.open("GET", unpacked ? url.slice(0, -3) : url, true);
     xhr.responseType = "arraybuffer";
     xhr.onload = function () {
         if (this.status > 0 && this.status !== 200) {
@@ -8123,7 +8126,10 @@ BrowserDictionaryLoader.prototype.loadArrayBuffer = function (url, callback) {
             return;
         }
         var arraybuffer = this.response;
-
+        if (unpacked) {
+            callback(null, arraybuffer);
+            return;
+        }
         var gz = new zlib.Zlib.Gunzip(new Uint8Array(arraybuffer));
         var typed_array = gz.decompress();
         callback(null, typed_array.buffer);

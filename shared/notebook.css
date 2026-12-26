@@ -1,0 +1,116 @@
+/* 侧栏按词分行，颜色与原文高亮共用，长释义可点开查看。 */
+#vocabList[hidden], #emptyNotebook[hidden], .nb-dialog [hidden] { display:none }
+.nb-entry, .nb-dialog button:not(.pagebtn) {
+  background:none; color:inherit; border:0; padding:0; font:inherit; cursor:pointer
+}
+.nb-entry {
+  display:flex; gap:3px 8px; align-items:baseline; flex-wrap:wrap;
+  position:relative; text-align:left; width:100%; padding:14px 5px 14px 19px;
+  border-bottom:1px solid var(--line); line-height:1.55; overflow-wrap:anywhere; white-space:normal
+}
+.nb-entry::before {
+  content:""; position:absolute; left:1px; top:22px; background:var(--mark);
+  border:1px solid #30261915; border-radius:50%; width:8px; height:8px
+}
+.nb-entry:hover, .nb-manager tbody tr:hover { background:var(--soft) }
+.nb-word, .nb-dialog button.nb-term { font:600 18px/1.36 var(--serif) }
+.nb-star, .nb-dialog .nb-toggle[aria-pressed=true] { color:var(--red) }
+.nb-gloss, .nb-entry .nb-note, .nb-entry .nb-stats {
+  width:100%; white-space:nowrap; overflow:hidden; text-overflow:ellipsis
+}
+.nb-gloss { font-size:13px }
+.nb-kana, .nb-note, .nb-stats, .nb-count, .nb-empty { color:var(--muted); font-size:12px }
+.nb-kana, .nb-grid [lang=ja] { font-family:NovelLensJP,sans-serif }
+.nb-note { color:var(--accent) }
+.nb-empty { padding:26px 0; margin:0; text-align:center }
+.nb-empty:empty { display:none }
+
+/* 管理与编辑各自滚动，弹窗打开时不让手势卷走下方小说。 */
+body:has(.nb-dialog[open]) { overflow:hidden }
+.nb-dialog {
+  z-index:120; border:1px solid var(--line); border-radius:20px; color:var(--ink);
+  background:var(--paper); box-shadow:0 20px 64px #09191733; width:min(490px,94vw);
+  max-width:94vw; max-height:90vh; max-height:90dvh; padding:22px; overscroll-behavior:contain
+}
+.nb-dialog::backdrop { background:rgba(14,28,28,.40) }
+.nb-head, .nb-footer { display:flex; gap:10px; align-items:center }
+.nb-head h2 { font:700 21px/1.4 var(--serif); margin:0 }
+.nb-dialog button.nb-close { width:36px; height:36px; color:var(--muted); font-size:24px; border-radius:50% }
+.nb-editor .nb-close, .nb-add, .nb-cancel { margin-left:auto }
+.nb-dialog button.nb-close:hover { background:var(--soft) }
+.nb-dialog .nb-save { background:var(--accent); color:var(--paper); border-color:transparent; padding:9px 16px }
+.nb-dialog .nb-save:hover { background:var(--accent); color:var(--paper); filter:brightness(.92) }
+.nb-dialog button.nb-delete { font-size:14px; color:var(--red); padding:10px 0 }
+.nb-dialog :where(input:not([type=checkbox]), textarea, select) {
+  width:100%; min-width:0; padding:9px 10px;
+  font-family:inherit; font-size:14px; line-height:1.5; background:var(--bg);
+  color:var(--ink); border:1px solid var(--line); border-radius:9px
+}
+.nb-dialog textarea { min-height:64px; resize:vertical }
+.nb-entry:focus-visible, .nb-dialog :focus-visible { outline:2px solid var(--accent); outline-offset:2px }
+.nb-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; margin:20px 0 }
+.nb-wide { grid-column:1/-1 }
+.nb-grid label { display:grid; gap:6px; color:var(--muted); font-size:13px }
+.nb-grid .nb-check { display:flex; align-items:center; justify-content:center; gap:8px; padding-top:20px; color:var(--ink) }
+.nb-check input { width:17px; height:17px; margin:0; accent-color:var(--accent) }
+.nb-footer { border-top:1px solid var(--line); padding-top:16px }
+
+/* 只有词条列表滚动。检索和筛选工具一直留在窗口顶部。 */
+.nb-manager[open] {
+  display:flex; flex-direction:column; gap:16px; width:min(980px,94vw);
+  height:min(740px,86vh); min-width:min(760px,94vw); min-height:min(360px,88vh);
+  resize:both; overflow:hidden
+}
+.nb-tools { display:grid; grid-template-columns:1fr 132px 165px; gap:10px; margin:0 }
+.nb-scroll { overflow:auto; overscroll-behavior:contain }
+.nb-scroll table { width:100%; border-spacing:0; table-layout:fixed; text-align:left }
+.nb-scroll th, .nb-scroll td { padding:12px; border-bottom:1px solid var(--line) }
+.nb-scroll th {
+  position:sticky; top:0; z-index:1; background:var(--soft); font-size:12px;
+  font-weight:500; color:var(--muted); text-align:left
+}
+.nb-scroll th:first-child { width:21% }
+.nb-scroll th:nth-child(3) { width:175px }
+.nb-scroll th:last-child { width:198px }
+.nb-scroll td { line-height:1.65; overflow-wrap:anywhere }
+.nb-scroll small { display:block; margin-top:3px }
+.nb-scroll .nb-description { font-size:14px; white-space:pre-wrap }
+.nb-dialog button.nb-term {
+  text-align:left; max-width:100%; overflow-wrap:anywhere; white-space:normal;
+  border-left:4px solid var(--mark); padding-left:8px
+}
+.nb-scroll .nb-kana { padding-left:12px }
+.nb-scroll td select { width:76px; font-size:13px; padding:6px; vertical-align:middle }
+.nb-dialog button.nb-toggle, .nb-dialog button.nb-change { height:38px; vertical-align:middle }
+.nb-dialog button.nb-toggle { width:38px; font-size:21px }
+.nb-dialog button.nb-change { width:50px; font-size:13px; color:var(--accent) }
+
+/* 手机竖屏把一行表格变为上下两行，释义占整行，无需左右滑动。 */
+@media(max-width:820px) {
+  .nb-dialog { padding:15px }
+  .nb-manager[open] { resize:none; gap:12px }
+  .nb-tools { grid-template-columns:minmax(0,1fr) minmax(0,1.35fr); gap:7px }
+  .nb-tools input { grid-column:1/-1 }
+  .nb-tools select { font-size:13px }
+  .nb-manager :is(table, tbody) { display:block }
+  .nb-manager thead { display:none }
+  .nb-scroll tr {
+    display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center;
+    padding:11px 0; gap:6px; border-bottom:1px solid var(--line)
+  }
+  .nb-scroll td { padding:0; border:none }
+  .nb-scroll td:last-child { grid-area:1/2 }
+  .nb-scroll :is(.nb-stats,.nb-description) { grid-column:1/-1 }
+  .nb-dialog button.nb-change { width:40px }
+  .nb-dialog button.nb-toggle, .nb-dialog button.nb-change { height:44px }
+  .nb-scroll td select { width:70px; height:40px }
+  .nb-dialog .nb-add { font-size:12px; padding:9px }
+  .nb-head { gap:5px }
+  .nb-head h2 { font-size:18px }
+  .nb-entry { padding-right:10px }
+}
+@media(max-width:380px) {
+  .nb-count { display:none }
+  .nb-scroll td:first-child { grid-column:1/-1 }
+  .nb-scroll td:last-child { grid-area:auto; grid-column:1/-1; text-align:right }
+}

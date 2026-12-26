@@ -6,11 +6,12 @@
   let enabled = localStorage.getItem('novel-furigana') !== 'off';
   let tokenizer = null, loading = null;
   const cache = new Map();
-  const button = document.createElement('button');
-  button.type='button';button.id='furiganaBtn';button.className='ghost';
+  const button = $('#furiganaBtn');
   button.title='在汉字上方显示平假名；本地词典自动判断读音';
-  $('#reviewBtn').before(button);
-  function updateButton(){button.textContent=enabled?(tokenizer?'汉字注音：开':'注音准备中…'):'汉字注音：关';button.setAttribute('aria-pressed',String(enabled))}
+  function updateButton(){
+    button.setAttribute('aria-label',enabled?(tokenizer?'汉字注音：开':'注音准备中…'):'汉字注音：关');
+    button.setAttribute('aria-pressed',String(enabled));
+  }
 
   // 在整句上获取词典读音，按原文位置保留空格和标点；仅缓存最近 500 段。
   function tokenize(text){
