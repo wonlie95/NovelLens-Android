@@ -1,0 +1,5 @@
+# 不对内置字典、字形映射和生成的第三方资源进行换行转换。
+shared/vendor/** -text
+shared/dict/** -text
+shared/*.ttf -text
+shared/*.png -text
